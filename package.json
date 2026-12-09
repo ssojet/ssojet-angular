@@ -1,6 +1,6 @@
 {
   "name": "@ssojet/angular",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Official Angular SDK for SSOJet. Signals, a route guard and an HTTP interceptor to add enterprise SSO (SAML, OIDC) login to Angular apps.",
   "keywords": [
     "angular",
