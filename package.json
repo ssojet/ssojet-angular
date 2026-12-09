@@ -1,0 +1,83 @@
+{
+  "name": "@ssojet/angular",
+  "version": "0.0.0",
+  "description": "Official Angular SDK for SSOJet. Signals, a route guard and an HTTP interceptor to add enterprise SSO (SAML, OIDC) login to Angular apps.",
+  "keywords": [
+    "angular",
+    "signals",
+    "sso",
+    "saml",
+    "oidc",
+    "openid-connect",
+    "authentication",
+    "enterprise-sso",
+    "route-guard",
+    "ssojet"
+  ],
+  "homepage": "https://github.com/ssojet/ssojet-angular#readme",
+  "bugs": "https://github.com/ssojet/ssojet-angular/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ssojet/ssojet-angular.git"
+  },
+  "license": "MIT",
+  "author": "SSOJet",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:package": "publint && attw --pack . --profile esm-only",
+    "check:esm": "node scripts/check-esm.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "check:no-server": "node scripts/check-no-server.mjs"
+  },
+  "peerDependencies": {
+    "@angular/common": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/core": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/router": "^19.0.0 || ^20.0.0 || ^21.0.0 || ^22.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@arethetypeswrong/cli": "0.18.5",
+    "@biomejs/biome": "2.6.10",
+    "jsdom": "^26.1.0",
+    "publint": "0.3.25",
+    "rxjs": "^7.8.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": ">=20"
+  }
+}
