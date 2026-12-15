@@ -201,6 +201,14 @@ describe('login and logout', () => {
     expect(url.searchParams.get('login_hint')).toBe('ada@acme.test')
   })
 
+  it('keeps connection_id and login_hint from params when the options are not set', async () => {
+    const { auth, redirects } = setup({ fetch: queueFetch(SIGNED_OUT) })
+    auth().login({ params: { connection_id: 'p_conn', login_hint: 'p@acme.test' } })
+    const url = new URL(redirects[0]!, 'http://app.test')
+    expect(url.searchParams.get('connection_id')).toBe('p_conn')
+    expect(url.searchParams.get('login_hint')).toBe('p@acme.test')
+  })
+
   it.each(['https://evil.test', '//evil.test', '/\\evil.test', 'javascript:alert(1)', '/a\nb'])(
     'never sends an off-site returnTo (%s)',
     (returnTo) => {
