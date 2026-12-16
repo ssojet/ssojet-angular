@@ -10,6 +10,7 @@ import {
   currentPath,
   type LogoutMethod,
   normalizeBaseUrl,
+  pickLogoutMethod,
   postLogout,
   safeReturnTo,
 } from './url.js'
@@ -142,7 +143,7 @@ export class SSOJetAuthService {
    */
   logout(options: LogoutOptions = {}): void {
     const returnTo = safeReturnTo(options.returnTo, '/')
-    if (checkLogoutMethod(options.method ?? this.logoutMethod) === 'get') {
+    if (pickLogoutMethod(options.method, this.logoutMethod) === 'get') {
       this.navigate(buildUrl(this.baseUrl, '/auth/logout', { returnTo }))
     } else if (this.isBrowser) postLogout(this.baseUrl, returnTo, this.document)
   }

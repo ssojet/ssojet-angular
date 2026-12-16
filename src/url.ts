@@ -83,9 +83,17 @@ function hasControlChar(s: string): boolean {
  */
 export type LogoutMethod = 'get' | 'post'
 
-/** Returns `'get'` or `'post'`; anything else is a programming error. */
+/** True for `'get'` and `'post'`. */
+export function isLogoutMethod(method: unknown): method is LogoutMethod {
+  return method === 'get' || method === 'post'
+}
+
+/**
+ * For the `logoutMethod` option, which nobody can have set before it existed:
+ * returns `'get'` or `'post'`; anything else is a programming error.
+ */
 export function checkLogoutMethod(method: unknown): LogoutMethod {
-  if (method === 'get' || method === 'post') return method
+  if (isLogoutMethod(method)) return method
   throw new SSOJetAngularError('invalid_config', 'logoutMethod must be "get" or "post"')
 }
 
@@ -96,6 +104,15 @@ export function checkLogoutMethod(method: unknown): LogoutMethod {
  * backend checks against CSRF. Returns false, doing nothing, without a document.
  * `doc` is Angular's injected DOCUMENT; it defaults to the global one.
  */
+/**
+ * The method for one logout: a per-call `method` of `'get'` or `'post'`, else
+ * the configured one. Earlier releases ignored any `method` passed to
+ * `logout()`, so an unknown value still counts as not set and never throws.
+ */
+export function pickLogoutMethod(method: unknown, configured: LogoutMethod): LogoutMethod {
+  return isLogoutMethod(method) ? method : configured
+}
+
 export function postLogout(
   baseUrl: string,
   returnTo: string,
