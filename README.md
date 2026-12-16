@@ -4,7 +4,7 @@ Official [SSOJet](https://ssojet.com) SDK for Angular. Add enterprise SSO (SAML 
 
 - **Angular 19, 20, 21 and 22**, standalone and zoneless friendly, SSR safe
 - **No token in the browser.** Your backend runs the login and keeps the session in an encrypted, `httpOnly` cookie; Angular only asks it who is signed in
-- About 4 kB gzipped, no runtime dependencies
+- About 4.5 kB gzipped, no runtime dependencies
 
 ```
 Browser (@ssojet/angular)  ──cookie──▶  Your backend (@ssojet/nestjs or @ssojet/hono)  ──▶  SSOJet
@@ -132,6 +132,8 @@ provideSSOJet({ logoutMethod: 'post' })
 auth.logout({ returnTo: '/bye' })   // POST
 auth.logout({ method: 'get' })      // this call only: GET
 ```
+
+A per-call `method` other than `'get'` or `'post'` is ignored, as in earlier releases, and the `logoutMethod` option applies. Only an invalid `logoutMethod` option throws `invalid_config`.
 
 Use `'post'` once your backend adapter accepts `POST /auth/logout` (`@ssojet/express`, `@ssojet/fastify`, `@ssojet/hono`, `@ssojet/nestjs` or `@ssojet/nextjs`; see its changelog). Against an older adapter a POST fails, so upgrade the backend first. `'get'` stays the default for now; **the next major version makes `'post'` the default.**
 
