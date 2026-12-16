@@ -83,7 +83,7 @@ In development, proxy `/auth` and `/api` to your backend (`ng serve --proxy-conf
 | `isLoading()` | Signal: true until the first session check finishes |
 | `error()` | Signal: the last check's `SSOJetAngularError`, or `null` |
 | `login(options?)` | Go to login. `returnTo`, `connectionId`, `loginHint`, `params` |
-| `logout(options?)` | Go to logout. `returnTo` |
+| `logout(options?)` | Go to logout. `returnTo`, `method` (`'get'` or `'post'`, for this call) |
 | `refresh()` | Ask the backend again |
 
 The session is checked when the app starts, again when the tab regains focus, when the page comes back from the back/forward cache, and when the session's tokens expire.
@@ -122,6 +122,28 @@ provideHttpClient(withInterceptors([ssojetCredentialsInterceptor]))
 
 The interceptor sends cookies only to that exact origin (and path, if `baseUrl` has one). On the backend, allow that one origin with credentials, and keep both on the same registrable domain: the session cookie is `SameSite=Lax`.
 
+## Logging out with POST
+
+By default `logout()` navigates to `GET /auth/logout`, as in every earlier release. Any page on another site can do the same with a link or an image, and so log your users out. With `logoutMethod: 'post'`, `logout()` submits a hidden form to `POST /auth/logout` instead. A form POST is a top-level navigation, so the browser still follows the backend's redirect, and it sends the `Origin` and `Sec-Fetch-Site` headers the backend uses to refuse cross-site requests. `returnTo` is sent as a form field and checked the same way.
+
+```ts
+provideSSOJet({ logoutMethod: 'post' })
+
+auth.logout({ returnTo: '/bye' })   // POST
+auth.logout({ method: 'get' })      // this call only: GET
+```
+
+Use `'post'` once your backend adapter accepts `POST /auth/logout` (`@ssojet/express`, `@ssojet/fastify`, `@ssojet/hono`, `@ssojet/nestjs` or `@ssojet/nextjs`; see its changelog). Against an older adapter a POST fails, so upgrade the backend first. `'get'` stays the default for now; **the next major version makes `'post'` the default.**
+
+A `'post'` logout does nothing on the server and does not call `onRedirect`. To log out without JavaScript, write the form yourself (`ngNoForm` keeps `FormsModule` from cancelling the native submission):
+
+```html
+<form ngNoForm method="post" action="/auth/logout">
+  <input type="hidden" name="returnTo" value="/" />
+  <button type="submit">Log out</button>
+</form>
+```
+
 ## Options
 
 | Option | Default | |
@@ -129,7 +151,8 @@ The interceptor sends cookies only to that exact origin (and path, if `baseUrl` 
 | `baseUrl` | `''` | Same origin, a path such as `/api`, or an `http(s)` URL. Anything else (`javascript:`, `//host`) is refused at startup |
 | `refetchOnWindowFocus` | `true` | |
 | `fallbackUrl` | `/` | Where the guard sends users it cannot send to login. Must be a public route |
-| `onRedirect` | `location.assign` | Custom navigation, e.g. for tests |
+| `onRedirect` | `location.assign` | Custom navigation, e.g. for tests. Not used by a `'post'` logout |
+| `logoutMethod` | `'get'` | `'post'` to log out with a form POST. See [Logging out with POST](#logging-out-with-post) |
 | `fetch` | global `fetch` | |
 
 ## Errors
