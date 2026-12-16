@@ -5,3 +5,4 @@ export { AUTO_LOGIN_KEY, isLoginLoopDetected, ssojetAuthGuard } from './guard.js
 export { ssojetCredentialsInterceptor } from './interceptor.js'
 export { provideSSOJet } from './provide.js'
 export type { LoginOptions, LogoutOptions, SessionResponse, SSOJetUser } from './types.js'
+export type { LogoutMethod } from './url.js'

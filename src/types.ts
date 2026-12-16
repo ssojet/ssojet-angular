@@ -1,3 +1,5 @@
+import type { LogoutMethod } from './url.js'
+
 /** The signed-in user, as returned by `GET /auth/session`. */
 export interface SSOJetUser {
   /** Stable user identifier (the ID token's `sub`). */
@@ -29,4 +31,6 @@ export interface LoginOptions {
 export interface LogoutOptions {
   /** Same-origin path to land on after logout. Defaults to `/`. */
   returnTo?: string
+  /** Overrides the `logoutMethod` option for this call. */
+  method?: LogoutMethod
 }
