@@ -149,16 +149,28 @@ describe('per-call method', () => {
   })
 })
 
-describe('invalid methods fail loudly', () => {
+describe('an invalid logoutMethod option fails loudly', () => {
   it('in the config', () => {
     const { auth } = setup({ fetch: queueFetch(SIGNED_OUT), logoutMethod: 'POST' as never })
     expect(() => auth()).toThrow(SSOJetAngularError)
   })
+})
 
-  it('per call, without navigating', () => {
+describe('backward compatibility: unknown per-call methods are ignored, as before', () => {
+  it('logout({ method }) with another value navigates like a plain logout()', () => {
     const { auth, redirects } = setup({ fetch: queueFetch(SIGNED_OUT) })
-    expect(() => auth().logout({ method: 'delete' as never })).toThrow(/logoutMethod must be/)
-    expect(redirects).toEqual([])
+    for (const method of ['POST', 'delete', '', null, 1]) {
+      auth().logout({ method: method as never, returnTo: '/bye' })
+    }
+    expect(redirects).toEqual(Array(5).fill('/auth/logout?returnTo=%2Fbye'))
     expect(submit).not.toHaveBeenCalled()
+  })
+})
+
+describe("unknown per-call methods with a 'post' config", () => {
+  it('fall back to post', () => {
+    const { auth } = setup({ fetch: queueFetch(SIGNED_OUT), logoutMethod: 'post' })
+    auth().logout({ method: 'GET' as never })
+    expect(submit).toHaveBeenCalledTimes(1)
   })
 })
