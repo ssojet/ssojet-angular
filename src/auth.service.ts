@@ -4,7 +4,16 @@ import { SSOJET_CONFIG } from './config.js'
 import { SSOJetAngularError } from './errors.js'
 import { fetchSession, isAbort } from './session.js'
 import type { LoginOptions, LogoutOptions, SessionResponse, SSOJetUser } from './types.js'
-import { buildUrl, currentPath, normalizeBaseUrl, safeReturnTo } from './url.js'
+import {
+  buildUrl,
+  checkLogoutMethod,
+  currentPath,
+  type LogoutMethod,
+  normalizeBaseUrl,
+  pickLogoutMethod,
+  postLogout,
+  safeReturnTo,
+} from './url.js'
 
 const FOCUS_THROTTLE_MS = 5_000
 /** setTimeout overflows past ~24.8 days; re-check at least daily anyway. */
@@ -22,6 +31,8 @@ export class SSOJetAuthService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID))
   /** The validated backend base URL. */
   readonly baseUrl: string
+  /** The `logoutMethod` option: how `logout()` reaches the backend by default. */
+  readonly logoutMethod: LogoutMethod
 
   private readonly session = signal<SessionResponse | null>(null)
   private readonly loading = signal(true)
@@ -56,6 +67,7 @@ export class SSOJetAuthService {
     // A bad baseUrl is a programming error: fail loudly at startup rather than
     // navigate the window somewhere unexpected later.
     this.baseUrl = normalizeBaseUrl(this.config.baseUrl)
+    this.logoutMethod = checkLogoutMethod(this.config.logoutMethod ?? 'get')
 
     inject(DestroyRef).onDestroy(() => {
       this.destroyed = true
@@ -123,14 +135,17 @@ export class SSOJetAuthService {
   }
 
   /**
-   * Send the browser to the backend's logout route. State is left as it is:
-   * the navigation ends the session and leaves the page, and clearing the user
-   * first would make a guard start a login that overrides this logout.
+   * Send the browser to the backend's logout route: a navigation, or with
+   * `logoutMethod: 'post'` a form submission (nothing on the server). State is
+   * left as it is: the navigation ends the session and leaves the page, and
+   * clearing the user first would make a guard start a login that overrides
+   * this logout.
    */
   logout(options: LogoutOptions = {}): void {
-    this.navigate(
-      buildUrl(this.baseUrl, '/auth/logout', { returnTo: safeReturnTo(options.returnTo, '/') }),
-    )
+    const returnTo = safeReturnTo(options.returnTo, '/')
+    if (pickLogoutMethod(options.method, this.logoutMethod) === 'get') {
+      this.navigate(buildUrl(this.baseUrl, '/auth/logout', { returnTo }))
+    } else if (this.isBrowser) postLogout(this.baseUrl, returnTo, this.document)
   }
 
   private navigate(url: string): void {

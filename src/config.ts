@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core'
+import type { LogoutMethod } from './url.js'
 
 export interface SSOJetConfig {
   /**
@@ -12,8 +13,16 @@ export interface SSOJetConfig {
   /**
    * How to send the browser to login/logout. Defaults to
    * `window.location.assign`. Override for tests or custom navigation.
+   * Not used by a `'post'` logout, which submits a form instead.
    */
   onRedirect?: (url: string) => void
+  /**
+   * How `logout()` reaches `/auth/logout`. Default `'get'`, which works with
+   * every backend adapter. `'post'` is safe against cross-site logout and
+   * needs a backend adapter that accepts `POST /auth/logout`. The default
+   * becomes `'post'` in the next major version.
+   */
+  logoutMethod?: LogoutMethod
   /** The `fetch` to use. Defaults to the global `fetch`. */
   fetch?: typeof fetch
   /**
