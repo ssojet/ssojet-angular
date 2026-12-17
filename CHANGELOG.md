@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/ssojet/ssojet-angular/compare/angular-v0.1.1...angular-v0.2.0) (2026-12-17)
+
+
+### Features
+
+* opt-in POST logout with logoutMethod ([#7](https://github.com/ssojet/ssojet-angular/issues/7)) ([0aaf543](https://github.com/ssojet/ssojet-angular/commit/0aaf543382c1b19d030bbe7bd216f1df71680c5a))
+
 ## [0.1.1](https://github.com/ssojet/ssojet-angular/compare/angular-v0.1.0...angular-v0.1.1) (2026-12-15)
 
 
